@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Browser Test Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .test-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .status {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .pass {
+            background: #28a745;
+            color: white;
+        }
+        .fail {
+            background: #dc3545;
+            color: white;
+        }
+        .warn {
+            background: #ffc107;
+            color: #333;
+        }
+        .info {
+            background: #17a2b8;
+            color: white;
+        }
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .summary-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+        }
+        .summary-card h3 {
+            font-size: 36px;
+            margin-bottom: 5px;
+        }
+        .summary-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .iframe-container {
+            margin: 20px 0;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        iframe {
+            width: 100%;
+            height: 600px;
+            border: none;
+        }
+        .button {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+        .button:hover {
+            background: #5568d3;
+        }
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 Personal AI Chatbot - Browser Test Results</h1>
+
+        <div class="summary">
+            <div class="summary-card" style="background: #28a745;">
+                <h3 id="passed-count">0</h3>
+                <p>Tests Passed</p>
+            </div>
+            <div class="summary-card" style="background: #ffc107;">
+                <h3 id="warning-count">0</h3>
+                <p>Warnings</p>
+            </div>
+            <div class="summary-card" style="background: #dc3545;">
+                <h3 id="failed-count">0</h3>
+                <p>Tests Failed</p>
+            </div>
+            <div class="summary-card" style="background: #17a2b8;">
+                <h3 id="total-count">0</h3>
+                <p>Total Tests</p>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🔍 Test Results</h2>
+            <div id="test-results"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>⚙️ Browser Compatibility Tests</h2>
+            <div id="browser-tests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>📊 Application Preview</h2>
+            <button class="button" onclick="loadApp()">Load Application</button>
+            <button class="button" onclick="runBrowserTests()">Run Browser Tests</button>
+            <div class="iframe-container" id="app-container" style="display: none;">
+                <iframe id="app-iframe" src=""></iframe>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>📝 Issues Found</h2>
+            <div id="issues"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>✅ Recommendations</h2>
+            <div id="recommendations"></div>
+        </div>
+    </div>
+
+    <script>
+        // Load test results
+        fetch('test-results.json')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('passed-count').textContent = data.passed;
+                document.getElementById('warning-count').textContent = data.warnings;
+                document.getElementById('failed-count').textContent = data.failed;
+                document.getElementById('total-count').textContent = data.tests.length;
+
+                const resultsContainer = document.getElementById('test-results');
+                data.tests.forEach(test => {
+                    const testItem = document.createElement('div');
+                    testItem.className = 'test-item';
+                    testItem.innerHTML = `
+                        <div>
+                            <strong>${test.name}</strong>
+                            ${test.message ? `<br><small style="color: #666;">${test.message}</small>` : ''}
+                        </div>
+                        <span class="status ${test.status.toLowerCase()}">${test.status}</span>
+                    `;
+                    resultsContainer.appendChild(testItem);
+                });
+
+                // Display issues
+                const issuesContainer = document.getElementById('issues');
+                const issues = data.tests.filter(t => t.status === 'WARN' || t.status === 'FAIL');
+                if (issues.length === 0) {
+                    issuesContainer.innerHTML = '<div class="test-item"><span class="status pass">No critical issues found!</span></div>';
+                } else {
+                    issues.forEach(issue => {
+                        const issueItem = document.createElement('div');
+                        issueItem.className = 'test-item';
+                        issueItem.innerHTML = `
+                            <div>
+                                <strong>${issue.name}</strong>
+                                <br><small>${issue.message}</small>
+                            </div>
+                            <span class="status ${issue.status.toLowerCase()}">${issue.status}</span>
+                        `;
+                        issuesContainer.appendChild(issueItem);
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error loading test results:', error);
+            });
+
+        // Browser compatibility tests
+        function runBrowserTests() {
+            const browserTests = [
+                { name: 'localStorage Support', test: () => typeof(Storage) !== 'undefined' },
+                { name: 'fetch API Support', test: () => typeof(fetch) !== 'undefined' },
+                { name: 'FileReader Support', test: () => typeof(FileReader) !== 'undefined' },
+                { name: 'querySelector Support', test: () => typeof(document.querySelector) !== 'undefined' },
+                { name: 'addEventListener Support', test: () => typeof(document.addEventListener) !== 'undefined' },
+                { name: 'classList Support', test: () => typeof(document.body.classList) !== 'undefined' },
+                { name: 'FormData Support', test: () => typeof(FormData) !== 'undefined' },
+                { name: 'Promise Support', test: () => typeof(Promise) !== 'undefined' },
+                { name: 'async/await Support', test: () => { try { eval('(async () => {})'); return true; } catch(e) { return false; } } }
+            ];
+
+            const container = document.getElementById('browser-tests');
+            container.innerHTML = '';
+
+            browserTests.forEach(test => {
+                const result = test.test();
+                const testItem = document.createElement('div');
+                testItem.className = 'test-item';
+                testItem.innerHTML = `
+                    <strong>${test.name}</strong>
+                    <span class="status ${result ? 'pass' : 'fail'}">${result ? 'SUPPORTED' : 'NOT SUPPORTED'}</span>
+                `;
+                container.appendChild(testItem);
+            });
+        }
+
+        // Load application
+        function loadApp() {
+            const container = document.getElementById('app-container');
+            const iframe = document.getElementById('app-iframe');
+            iframe.src = 'index.html';
+            container.style.display = 'block';
+        }
+
+        // Generate recommendations
+        const recommendations = [
+            {
+                title: 'Add API Key',
+                description: 'Configure your Google Gemini API key in script.js (line 11)',
+                priority: 'HIGH',
+                code: 'const API_KEY = "YOUR_GEMINI_API_KEY_HERE";'
+            },
+            {
+                title: 'Enable HTTPS',
+                description: 'For production, serve the application over HTTPS',
+                priority: 'HIGH'
+            },
+            {
+                title: 'Add Error Logging',
+                description: 'Implement proper error logging for production debugging',
+                priority: 'MEDIUM'
+            },
+            {
+                title: 'Optimize Performance',
+                description: 'Consider lazy loading and code splitting for better performance',
+                priority: 'LOW'
+            },
+            {
+                title: 'Add Unit Tests',
+                description: 'Implement unit tests for critical functions',
+                priority: 'MEDIUM'
+            }
+        ];
+
+        const recommendationsContainer = document.getElementById('recommendations');
+        recommendations.forEach(rec => {
+            const recItem = document.createElement('div');
+            recItem.className = 'test-item';
+            recItem.style.flexDirection = 'column';
+            recItem.style.alignItems = 'flex-start';
+            recItem.innerHTML = `
+                <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <strong>${rec.title}</strong>
+                    <span class="status ${rec.priority === 'HIGH' ? 'fail' : rec.priority === 'MEDIUM' ? 'warn' : 'info'}">${rec.priority}</span>
+                </div>
+                <p style="margin: 5px 0; color: #666;">${rec.description}</p>
+                ${rec.code ? `<div class="code-block">${rec.code}</div>` : ''}
+            `;
+            recommendationsContainer.appendChild(recItem);
+        });
+
+        // Run browser tests on load
+        runBrowserTests();
+    </script>
+</body>
+</html>
